@@ -4,13 +4,19 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AnalyticsModule } from './analytics/analytics.module';
+import { ArticleModule } from './article/article.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
+import { CategoryModule } from './category/category.module';
 import { ErrorLogModule } from './common/error-log/error-log.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { LoggerModule } from './common/logger/logger.module';
 import { PrismaModule } from './database/prisma/prisma.module';
+import { GlossaryModule } from './glossary/glossary.module';
+import { SeoModule } from './seo/seo.module';
+import { TagModule } from './tag/tag.module';
 import { UserModule } from './user/user.module';
 
 @Module({
@@ -31,10 +37,15 @@ import { UserModule } from './user/user.module';
       }),
     }),
     ErrorLogModule,
-    AuthModule,
     PrismaModule,
+    AuthModule,
     UserModule,
-    // ...other modules
+    ArticleModule,
+    CategoryModule,
+    TagModule,
+    GlossaryModule,
+    SeoModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [
@@ -57,3 +68,4 @@ import { UserModule } from './user/user.module';
   ],
 })
 export class AppModule {}
+
