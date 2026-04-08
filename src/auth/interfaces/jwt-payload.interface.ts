@@ -10,7 +10,7 @@ export interface JwtPayload {
   name: string | null;
   /** User email */
   email: string;
-  /** User role (ADMIN | USER | EDITOR | CONTRIBUTOR) */
+  /** User role (SUPER_ADMIN | ADMIN | EDITOR | WRITER) */
   role: Role;
   /** Issued-at timestamp (set by JwtService) */
   iat?: number;

@@ -44,3 +44,38 @@ export { Prisma }
  * 
  */
 export type User = Prisma.UserModel
+/**
+ * Model Article
+ * 
+ */
+export type Article = Prisma.ArticleModel
+/**
+ * Model Category
+ * 
+ */
+export type Category = Prisma.CategoryModel
+/**
+ * Model Tag
+ * 
+ */
+export type Tag = Prisma.TagModel
+/**
+ * Model Glossary
+ * 
+ */
+export type Glossary = Prisma.GlossaryModel
+/**
+ * Model Analytics
+ * 
+ */
+export type Analytics = Prisma.AnalyticsModel
+/**
+ * Model Seo
+ * 
+ */
+export type Seo = Prisma.SeoModel
+/**
+ * Model Settings
+ * 
+ */
+export type Settings = Prisma.SettingsModel

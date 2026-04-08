@@ -1,22 +1,22 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
-  IsBoolean,
   IsEmail,
   IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Length,
 } from 'class-validator';
-import { Role } from 'src/generated/prisma/enums';
+import { Role, UserStatus } from 'src/generated/prisma/enums';
 
 export class UpdateUserDto {
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   @Length(1, 100)
   @ApiProperty({ example: 'Jitendra Sahoo', description: 'Name of the entity' })
-  readonly name: string;
+  readonly name?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   @IsEmail()
   @Length(1, 100)
@@ -25,21 +25,23 @@ export class UpdateUserDto {
     description: 'Email address',
     format: 'email',
   })
-  readonly email: string;
+  readonly email?: string;
 
-  @IsNotEmpty()
-  @IsBoolean()
+  @IsOptional()
+  @IsEnum(UserStatus)
   @ApiProperty({
-    example: true,
-    description: 'Status of the user',
+    example: UserStatus.ACTIVE,
+    enum: UserStatus,
+    description: 'Status of the user (ACTIVE | INACTIVE)',
   })
-  readonly status: boolean;
+  readonly status?: UserStatus;
 
+  @IsOptional()
   @IsEnum(Role)
-  @IsNotEmpty()
   @ApiProperty({
     example: Role.ADMIN,
-    description: 'Role of the user',
+    enum: Role,
+    description: 'Role of the user (SUPER_ADMIN | ADMIN | EDITOR | WRITER)',
   })
-  readonly role: Role;
+  readonly role?: Role;
 }

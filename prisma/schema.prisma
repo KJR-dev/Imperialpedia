@@ -8,22 +8,178 @@ datasource db {
   provider = "postgresql"
 }
 
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
 enum Role {
+  SUPER_ADMIN
   ADMIN
-  USER
   EDITOR
-  CONTRIBUTOR
+  WRITER
 }
 
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ArticleStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+}
+
+// ─────────────────────────────────────────────
+// 1. USERS
+// ─────────────────────────────────────────────
+
 model User {
-  id           Int       @id @default(autoincrement())
-  email        String    @unique
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
   name         String?
   password     String
-  role         Role      @default(USER)
-  status       Boolean   @default(true)
+  role         Role       @default(WRITER)
+  status       UserStatus @default(ACTIVE)
   refreshToken String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   deletedAt    DateTime?
+
+  // Relations
+  articles Article[]
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// 2. ARTICLES
+// ─────────────────────────────────────────────
+
+model Article {
+  id             Int           @id @default(autoincrement())
+  title          String
+  slug           String        @unique
+  content        String        @db.Text
+  categoryId     Int?
+  status         ArticleStatus @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?       @db.Text
+  featuredImage  String?
+  authorId       Int
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Relations
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  tags     Tag[]     @relation("ArticleTags")
+
+  @@index([slug])
+  @@index([authorId])
+  @@index([categoryId])
+  @@index([status])
+  @@map("articles")
+}
+
+// ─────────────────────────────────────────────
+// 3. CATEGORIES
+// ─────────────────────────────────────────────
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  parentId  Int?
+  createdAt DateTime @default(now())
+
+  // Self-referencing relation for subcategories
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryHierarchy")
+
+  // Relations
+  articles Article[]
+
+  @@index([slug])
+  @@index([parentId])
+  @@map("categories")
+}
+
+// ─────────────────────────────────────────────
+// 4. TAGS
+// ─────────────────────────────────────────────
+
+model Tag {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+  slug String @unique
+
+  // Relations
+  articles Article[] @relation("ArticleTags")
+
+  @@index([slug])
+  @@map("tags")
+}
+
+// ─────────────────────────────────────────────
+// 5. GLOSSARY
+// ─────────────────────────────────────────────
+
+model Glossary {
+  id         Int      @id @default(autoincrement())
+  term       String   @unique
+  definition String   @db.Text
+  slug       String   @unique
+  createdAt  DateTime @default(now())
+
+  // Self-referencing many-to-many for related terms
+  relatedTo   Glossary[] @relation("RelatedTerms")
+  relatedFrom Glossary[] @relation("RelatedTerms")
+
+  @@index([slug])
+  @@map("glossary")
+}
+
+// ─────────────────────────────────────────────
+// 6. ANALYTICS
+// ─────────────────────────────────────────────
+
+model Analytics {
+  id        Int      @id @default(autoincrement())
+  page      String
+  views     Int      @default(0)
+  timestamp DateTime @default(now())
+
+  @@index([page])
+  @@index([timestamp])
+  @@map("analytics")
+}
+
+// ─────────────────────────────────────────────
+// 7. SEO
+// ─────────────────────────────────────────────
+
+model Seo {
+  id          Int       @id @default(autoincrement())
+  pageUrl     String    @unique
+  indexed     Boolean   @default(false)
+  lastCrawled DateTime?
+  issues      String?   @db.Text
+
+  @@index([pageUrl])
+  @@map("seo")
+}
+
+// ─────────────────────────────────────────────
+// 8. SETTINGS
+// ─────────────────────────────────────────────
+
+model Settings {
+  id           Int    @id @default(autoincrement())
+  siteName     String @default("Imperialpedia")
+  logo         String?
+  featureFlags Json   @default("{}")
+  apiKeys      Json   @default("{}")
+
+  @@map("settings")
 }

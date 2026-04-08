@@ -30,8 +30,8 @@ export class UserController {
   }
 
   @Put('update/:id')
-  @Roles(Role.ADMIN, Role.USER)
-  @ApiOperation({ summary: 'Update user (ADMIN and USER only)' })
+  @Roles(Role.ADMIN, Role.WRITER)
+  @ApiOperation({ summary: 'Update user (ADMIN and WRITER only)' })
   async updateUser(
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
